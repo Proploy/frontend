@@ -13,8 +13,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -231,12 +230,13 @@ export default function WorkspaceRequestsPage() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
-          <div className="flex flex-col gap-[4px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <Inbox size={22} className="text-cobalt" />
-              {pageTitle}
-            </h1>
+        <header className="pf-pagebar">
+          <div className="flex min-w-0 items-center gap-[14px]">
+            <span className="pf-ico pf-ico--lg pf-ico--soft"><Inbox size={20} /></span>
+            <div className="pf-pagebar-text">
+              <span className="pf-eyebrow">Workspace</span>
+              <h1 className="pf-title truncate">{pageTitle}</h1>
+            </div>
           </div>
           <span className="inline-flex items-center gap-[8px] rounded-full bg-cobalt-soft px-[12px] py-[6px] text-[13px] font-semibold leading-[18px] text-cobalt-deep">
             <span className="size-[8px] rounded-full bg-cobalt-deep" />
@@ -325,7 +325,7 @@ export default function WorkspaceRequestsPage() {
           <section className="min-w-0 flex-1 overflow-y-auto bg-white p-[24px]">
             {selected ? (
               <div className="mx-auto flex max-w-[760px] flex-col gap-[16px]">
-                <article className={`rounded-[16px] border border-line bg-white ${CARD_SHADOW}`}>
+                <article className="pf-card">
                   <div className="border-b border-line px-[32px] pb-[24px] pt-[32px]">
                     <div className="flex items-center justify-between gap-[12px]">
                       <span className={`inline-flex items-center gap-[6px] rounded-full px-[10px] py-[3px] text-[12px] font-medium leading-[18px] ${intentStatusClass(selected.status)}`}>
@@ -342,7 +342,7 @@ export default function WorkspaceRequestsPage() {
                         {requestTitle(selected).charAt(0).toUpperCase()}
                       </span>
                       <div className="min-w-0">
-                        <h2 className="text-[24px] font-semibold leading-[32px] text-ink">
+                        <h2 className="pf-title">
                           {requestTitle(selected)}
                         </h2>
                         <p className="mt-[2px] text-[14px] leading-[20px] text-ink-soft">
@@ -411,10 +411,10 @@ export default function WorkspaceRequestsPage() {
                 ) : null}
 
                 {canBook ? (
-                  <section className={`rounded-[12px] border border-line bg-white p-[16px] ${CARD_SHADOW}`}>
+                  <section className="pf-card p-[16px]">
                     <div className="flex flex-wrap items-center justify-between gap-[12px]">
                       <div>
-                        <h3 className="text-[15px] font-semibold leading-[22px] text-ink">Schedule the shared meeting</h3>
+                        <h3 className="pf-h2">Schedule the shared meeting</h3>
                         <p className="mt-[2px] text-[13px] leading-[18px] text-ink-soft">Available after the buyer confirms the expert proposal.</p>
                       </div>
                       <button
@@ -461,7 +461,7 @@ export default function WorkspaceRequestsPage() {
               <div className="flex h-full items-center justify-center">
                 <div className="max-w-[360px] text-center">
                   <Inbox size={32} className="mx-auto text-line" />
-                  <h2 className="mt-[12px] text-[18px] font-semibold text-ink">
+                  <h2 className="pf-h2 mt-[12px]">
                     No {isExpertWorkspace ? 'lead' : 'request'} selected
                   </h2>
                   <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">

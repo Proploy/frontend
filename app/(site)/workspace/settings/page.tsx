@@ -20,7 +20,7 @@ import {
 import { ActionToast } from '@/components/ui/action-toast'
 import { Skeleton } from '@/components/ui/Skeleton'
 import {
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -166,23 +166,26 @@ function WorkspaceSettingsContent() {
 
   return (
     <WorkspaceShell role={state.role}>
-      <main className="min-w-0 flex-1 bg-white px-[24px] py-[24px] md:px-[32px] md:py-[32px]">
+      <main className="pf-main min-w-0 flex-1">
         <div className="mx-auto flex max-w-[1040px] flex-col gap-[24px]">
           <header className="flex flex-col gap-[4px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <Settings size={22} className="text-cobalt" />
-              Settings
-            </h1>
+            <div className="flex min-w-0 items-center gap-[14px]">
+              <span className="pf-ico pf-ico--lg pf-ico--soft"><Settings size={20} /></span>
+              <div className="pf-pagebar-text">
+                <span className="pf-eyebrow">Workspace</span>
+                <h1 className="pf-title truncate">Settings</h1>
+            </div>
+          </div>
           </header>
 
-          <section className={`rounded-[16px] border border-line bg-white ${CARD_SHADOW}`}>
+          <section className="pf-card">
             <div className="flex flex-wrap items-start justify-between gap-[16px] border-b border-line px-[24px] py-[20px]">
               <div className="flex items-start gap-[12px]">
                 <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-warn-line to-violet-line text-[14px] font-semibold text-white">
                   {(state.user.name ?? state.user.email ?? 'U').charAt(0).toUpperCase()}
                 </span>
                 <div>
-                  <h2 className="text-[18px] font-semibold leading-[28px] text-ink">
+                  <h2 className="pf-h2">
                     {state.user.name ?? 'Workspace user'}
                   </h2>
                   <p className="text-[14px] leading-[20px] text-ink-soft">{state.user.email}</p>
@@ -204,7 +207,7 @@ function WorkspaceSettingsContent() {
           <nav
             role="tablist"
             aria-label="Settings sections"
-            className={`flex flex-wrap gap-[4px] rounded-[12px] border border-line bg-white p-[4px] ${CARD_SHADOW}`}
+            className="pf-card flex flex-wrap gap-[4px] p-[4px]"
           >
             {TAB_DEFINITIONS.map((tab) => {
               const selected = tab.id === activeTab
@@ -234,7 +237,7 @@ function WorkspaceSettingsContent() {
             role="tabpanel"
             id={`tab-panel-${activeTab}`}
             aria-labelledby={`tab-${activeTab}`}
-            className={`rounded-[16px] border border-line bg-white ${CARD_SHADOW}`}
+            className="pf-card"
           >
             {activeTab === 'profile' && (
               <ProfileTab
@@ -350,7 +353,7 @@ function ProfileTab({
           <UserRound size={20} />
         </span>
         <div>
-          <h2 className="text-[16px] font-semibold leading-[24px] text-ink">Profile</h2>
+          <h2 className="pf-h2">Profile</h2>
         </div>
       </header>
 
@@ -493,7 +496,7 @@ function NotificationsTab({
             <Bell size={20} />
           </span>
           <div>
-            <h2 className="text-[16px] font-semibold leading-[24px] text-ink">Notifications</h2>
+            <h2 className="pf-h2">Notifications</h2>
           </div>
         </div>
         <div className="flex shrink-0 gap-[8px]">
@@ -608,7 +611,7 @@ function SchedulingTab({
               <CalendarClock size={20} />
             </span>
             <div>
-              <h2 className="text-[16px] font-semibold leading-[24px] text-ink">External scheduling</h2>
+              <h2 className="pf-h2">External scheduling</h2>
               <p className="mt-[2px] text-[13px] leading-[18px] text-ink-soft">
                 Your existing Calendly or Cal link remains available for legacy flows.
               </p>
@@ -708,7 +711,7 @@ function EmptyState({
         {icon}
       </span>
       <div>
-        <h2 className="text-[16px] font-semibold leading-[24px] text-ink">{title}</h2>
+        <h2 className="pf-h2">{title}</h2>
         <p className="mt-[2px] text-[13px] leading-[20px] text-ink-soft">{body}</p>
       </div>
       {action ? (

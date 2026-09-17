@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Eye, FileText, PenLine, RefreshCw, Save, Send, XCircle } from 'lucide-react'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -241,12 +240,13 @@ export default function WorkspaceContractsPage() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
-          <div className="flex flex-col gap-[4px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <FileText size={22} className="text-cobalt" />
-              Contracts
-            </h1>
+        <header className="pf-pagebar">
+          <div className="flex min-w-0 items-center gap-[14px]">
+            <span className="pf-ico pf-ico--lg pf-ico--soft"><FileText size={20} /></span>
+            <div className="pf-pagebar-text">
+              <span className="pf-eyebrow">Workspace</span>
+              <h1 className="pf-title truncate">Contracts</h1>
+            </div>
           </div>
           <button
             type="button"
@@ -273,7 +273,7 @@ export default function WorkspaceContractsPage() {
         <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
           <section className="flex flex-col border-b border-line bg-white xl:w-[420px] xl:shrink-0 xl:border-b-0 xl:border-r">
             <div className="border-b border-line px-[16px] py-[14px]">
-              <h2 className="text-[16px] font-semibold leading-[24px] text-ink">All contracts</h2>
+              <h2 className="pf-h2">All contracts</h2>
               <p className="mt-[2px] text-[13px] leading-[18px] text-ink-muted">
                 {sorted.length === 0 ? 'No contracts yet.' : `${sorted.length} contract${sorted.length === 1 ? '' : 's'} on file.`}
               </p>
@@ -330,7 +330,7 @@ export default function WorkspaceContractsPage() {
               <div className="flex h-full items-center justify-center">
                 <div className="max-w-[360px] text-center">
                   <FileText size={32} className="mx-auto text-line" />
-                  <h2 className="mt-[12px] text-[18px] font-semibold text-ink">No contract selected</h2>
+                  <h2 className="pf-h2 mt-[12px]">No contract selected</h2>
                   <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">Accepting a proposal creates the first contract draft.</p>
                 </div>
               </div>
@@ -409,13 +409,13 @@ function ContractDetail({
 
   return (
     <div className="mx-auto flex max-w-[820px] flex-col gap-[16px]">
-      <article className={`rounded-[16px] border border-line bg-white ${CARD_SHADOW}`}>
+      <article className="pf-card">
         <div className="border-b border-line px-[32px] pb-[24px] pt-[32px]">
           <div className="flex flex-wrap items-center justify-between gap-[12px]">
             <span className={`rounded-full px-[10px] py-[3px] text-[12px] font-semibold leading-[18px] ${contractStatusClass(contract.status)}`}>{statusLabelForViewer(contract.status, viewerRole)}</span>
             <span className="text-[12px] font-medium text-ink-muted">Updated {relativeDate(contract.updatedAt)}</span>
           </div>
-          <h2 className="mt-[16px] text-[24px] font-semibold leading-[32px] text-ink">{contract.title}</h2>
+          <h2 className="pf-title mt-[16px]">{contract.title}</h2>
           <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">Engagement {engagementLabel}</p>
         </div>
 
@@ -459,7 +459,7 @@ function ContractDetail({
             <div className="mt-[20px] rounded-[12px] border border-cobalt-soft bg-cobalt-soft p-[16px]">
               <div className="flex flex-wrap items-start justify-between gap-[10px]">
                 <div>
-                  <h3 className="text-[15px] font-semibold text-ink">{contract.status === 'declined' ? 'Revise and resubmit contract' : 'Complete contract details'}</h3>
+                  <h3 className="pf-h2">{contract.status === 'declined' ? 'Revise and resubmit contract' : 'Complete contract details'}</h3>
                   <p className="mt-[3px] text-[13px] leading-[20px] text-ink-soft">Fill each field before sending this agreement to the buyer. These values are also used in the final signed PDF.</p>
                 </div>
                 <span className="rounded-full bg-cobalt-soft px-[9px] py-[3px] text-[11px] font-semibold text-cobalt-deep">Draft editor</span>

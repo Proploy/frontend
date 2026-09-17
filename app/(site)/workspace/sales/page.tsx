@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { LockKeyhole, RefreshCw, TrendingUp } from 'lucide-react'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -91,7 +90,7 @@ function StatusBarChart<K extends string>({
   return (
     <div className="flex min-w-0 flex-col gap-[12px]">
       <div className="flex flex-wrap items-baseline justify-between gap-[8px]">
-        <h3 className="text-[15px] font-semibold leading-[22px] text-ink">{title}</h3>
+        <h3 className="pf-h2">{title}</h3>
         <span className="text-[12px] leading-[18px] text-ink-muted">
           {total} total
         </span>
@@ -262,12 +261,12 @@ export default function WorkspaceSalesPage() {
       <WorkspaceShell role={state.role}>
         <main className="flex min-h-[60vh] items-center justify-center px-[24px] py-[48px]">
           <div
-            className={`max-w-[440px] rounded-[16px] border border-line bg-white p-[32px] text-center ${CARD_SHADOW}`}
+            className="pf-card max-w-[440px] p-[32px] text-center"
           >
             <span className="mx-auto flex size-[56px] items-center justify-center rounded-full bg-cobalt-soft text-cobalt">
               <LockKeyhole size={28} />
             </span>
-            <h1 className="mt-[16px] text-[24px] font-semibold leading-[32px] text-ink">
+            <h1 className="pf-title mt-[16px]">
               Sales report
             </h1>
             <p className="mt-[8px] text-[15px] leading-[24px] text-ink-soft">
@@ -282,12 +281,13 @@ export default function WorkspaceSalesPage() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
-          <div className="flex flex-col gap-[4px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <TrendingUp size={22} className="text-cobalt" />
-              Sales report
-            </h1>
+        <header className="pf-pagebar">
+          <div className="flex min-w-0 items-center gap-[14px]">
+            <span className="pf-ico pf-ico--lg pf-ico--soft"><TrendingUp size={20} /></span>
+            <div className="pf-pagebar-text">
+              <span className="pf-eyebrow">Workspace</span>
+              <h1 className="pf-title truncate">Sales report</h1>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-[10px]">
             <span className="inline-flex items-center gap-[8px] rounded-full bg-cobalt-soft px-[12px] py-[6px] text-[13px] font-semibold leading-[18px] text-cobalt-deep">
@@ -345,7 +345,7 @@ export default function WorkspaceSalesPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-[16px] px-[24px] pb-[24px] xl:grid-cols-3">
-          <section className={`rounded-[12px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+          <section className="pf-card p-[20px]">
             <StatusBarChart
               title="Revenue by status"
               rows={invoiceBuckets}
@@ -353,7 +353,7 @@ export default function WorkspaceSalesPage() {
               total={invoices.length}
             />
           </section>
-          <section className={`rounded-[12px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+          <section className="pf-card p-[20px]">
             <StatusBarChart
               title="Proposals by status"
               rows={proposalBuckets}
@@ -361,7 +361,7 @@ export default function WorkspaceSalesPage() {
               total={proposals.length}
             />
           </section>
-          <section className={`rounded-[12px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+          <section className="pf-card p-[20px]">
             <StatusBarChart
               title="Engagements by status"
               rows={engagementBuckets}
@@ -387,7 +387,7 @@ function SalesKpiCard({
   isLoading: boolean
 }) {
   return (
-    <section className={`rounded-[12px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+    <section className="pf-card p-[20px]">
       <p className="text-[14px] font-medium leading-[20px] text-ink-soft">{title}</p>
       {isLoading ? (
         <Skeleton className="mt-[12px] block h-[32px] w-[120px] rounded-[6px]" aria-label="loading" />

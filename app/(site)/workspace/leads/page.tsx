@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { CheckCircle2, Inbox, LockKeyhole, RefreshCw, XCircle } from 'lucide-react'
 import {
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -123,12 +123,12 @@ export default function WorkspaceLeadsPage() {
       <WorkspaceShell role={state.role}>
         <main className="flex min-h-[60vh] items-center justify-center px-[24px] py-[48px]">
           <div
-            className={`max-w-[440px] rounded-[16px] border border-line bg-white p-[32px] text-center ${CARD_SHADOW}`}
+            className="pf-card max-w-[440px] p-[32px] text-center"
           >
             <span className="mx-auto flex size-[56px] items-center justify-center rounded-full bg-cobalt-soft text-cobalt">
               <LockKeyhole size={28} />
             </span>
-            <h1 className="mt-[16px] text-[24px] font-semibold leading-[32px] text-ink">
+            <h1 className="pf-title mt-[16px]">
               Leads
             </h1>
             <p className="mt-[8px] text-[15px] leading-[24px] text-ink-soft">
@@ -143,12 +143,13 @@ export default function WorkspaceLeadsPage() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
-          <div className="flex flex-col gap-[4px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <Inbox size={22} className="text-cobalt" />
-              Leads
-            </h1>
+        <header className="pf-pagebar">
+          <div className="flex min-w-0 items-center gap-[14px]">
+            <span className="pf-ico pf-ico--lg pf-ico--soft"><Inbox size={20} /></span>
+            <div className="pf-pagebar-text">
+              <span className="pf-eyebrow">Workspace</span>
+              <h1 className="pf-title truncate">Leads</h1>
+            </div>
           </div>
           <span className="inline-flex items-center gap-[8px] rounded-full bg-cobalt-soft px-[12px] py-[6px] text-[13px] font-semibold leading-[18px] text-cobalt-deep">
             <span className="size-[8px] rounded-full bg-cobalt-deep" />
@@ -162,10 +163,10 @@ export default function WorkspaceLeadsPage() {
           </div>
         )}
 
-        <section className={`m-[24px] rounded-[12px] border border-line bg-white ${CARD_SHADOW}`}>
+        <section className="pf-card m-[24px]">
           <div className="flex items-center justify-between gap-[12px] border-b border-line px-[20px] py-[16px]">
             <div>
-              <h2 className="text-[18px] font-semibold leading-[28px] text-ink">
+              <h2 className="pf-h2">
                 Open leads
               </h2>
               <p className="mt-[2px] text-[13px] leading-[18px] text-ink-muted">

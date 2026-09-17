@@ -390,8 +390,10 @@ body {
 }
 
 @utility marquee-track {
-    animation: marquee 38s linear infinite;
-    &:hover { animation-play-state: paused; }
+    /* Hovering slows the strip down rather than freezing it. That is driven
+       from LogoMarquee by easing the animation's playbackRate, which keeps
+       the current position instead of jumping the way a duration swap does. */
+    animation: marquee 120s linear infinite;
 }
 
 @utility spin-slow {

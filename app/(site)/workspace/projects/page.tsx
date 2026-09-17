@@ -25,8 +25,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -685,12 +684,13 @@ export default function WorkspaceProjectsPage() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
-          <div className="flex flex-col gap-[4px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <FolderClosed size={22} className="text-cobalt" />
-              Projects
-            </h1>
+        <header className="pf-pagebar">
+          <div className="flex min-w-0 items-center gap-[14px]">
+            <span className="pf-ico pf-ico--lg pf-ico--soft"><FolderClosed size={20} /></span>
+            <div className="pf-pagebar-text">
+              <span className="pf-eyebrow">Workspace</span>
+              <h1 className="pf-title truncate">Projects</h1>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-[8px]">
             <Link
@@ -747,7 +747,7 @@ export default function WorkspaceProjectsPage() {
             <div className="mx-auto mt-[16px] max-w-[1180px] rounded-[12px] border border-cobalt-soft bg-cobalt-soft p-[16px]">
               <div className="flex flex-wrap items-start justify-between gap-[10px]">
                 <div>
-                  <h3 className="text-[15px] font-semibold text-ink">Milestone breakdown</h3>
+                  <h3 className="pf-h2">Milestone breakdown</h3>
                 </div>
                 <button
                   type="button"
@@ -841,11 +841,11 @@ export default function WorkspaceProjectsPage() {
           <section className="min-w-0 flex-1 overflow-y-auto bg-white p-[24px]">
             {selected ? (
               <div className="mx-auto flex max-w-[920px] flex-col gap-[16px]">
-                <article className={`rounded-[16px] border border-line bg-white ${CARD_SHADOW}`}>
-                  <div className="flex flex-wrap items-start justify-between gap-[16px] border-b border-line px-[32px] py-[28px]">
+                <article className="pf-card">
+                  <div className="pf-pagebar !static">
                     <div>
                       <ProjectStatusBadge status={selected.status} />
-                      <h2 className="mt-[12px] text-[24px] font-semibold leading-[32px] text-ink">{selected.title}</h2>
+                      <h2 className="pf-title mt-[12px]">{selected.title}</h2>
                       <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">{selected.summary}</p>
                     </div>
                     {selected.status === 'accepted' && (
@@ -873,10 +873,10 @@ export default function WorkspaceProjectsPage() {
 
                 </article>
 
-                <section className={`rounded-[16px] border border-cobalt-soft bg-cobalt-soft p-[16px] ${CARD_SHADOW}`}>
+                <section className="pf-card !bg-cobalt-soft !border-cobalt-soft p-[16px]">
                   <div className="flex flex-wrap items-center justify-between gap-[12px]">
                     <div>
-                      <h3 className="flex items-center gap-[8px] text-[15px] font-semibold leading-[22px] text-ink"><FileText size={17} className="text-cobalt" /> Signed contract</h3>
+                      <h3 className="pf-h2 flex items-center gap-[8px]"><FileText size={17} className="text-cobalt" /> Signed contract</h3>
                       <p className="mt-[3px] text-[13px] leading-[19px] text-ink-soft">The private signed contract for this engagement is available to both project parties.</p>
                     </div>
                     {signedDocumentUrl ? (
@@ -892,7 +892,7 @@ export default function WorkspaceProjectsPage() {
                 </section>
 
                 {selected.status !== 'accepted' && (
-                  <div className={`flex flex-wrap items-center justify-between gap-[12px] rounded-[12px] border border-line bg-white p-[16px] ${CARD_SHADOW}`}>
+                  <div className="pf-card flex flex-wrap items-center justify-between gap-[12px] p-[16px]">
                     <p className="text-[13px] leading-[18px] text-ink-soft">
                       {selected.status === 'draft' ? 'The expert can submit this draft so the buyer can review it.' : selected.status === 'proposed' ? 'The buyer must approve this submitted project before delivery begins.' : selected.status === 'declined' ? 'The buyer declined this project. Revise the draft and resubmit it for review.' : 'This project is not currently active.'}
                     </p>
@@ -917,10 +917,10 @@ export default function WorkspaceProjectsPage() {
                 )}
 
                 {canEditSelectedProject ? (
-                  <section className={`rounded-[16px] border border-cobalt-soft bg-cobalt-soft p-[20px] ${CARD_SHADOW}`}>
+                  <section className="pf-card !bg-cobalt-soft !border-cobalt-soft p-[20px]">
                     <div className="flex flex-wrap items-start justify-between gap-[10px]">
                       <div>
-                        <h3 className="text-[16px] font-semibold leading-[24px] text-ink">{selected.status === 'declined' ? 'Revise and resubmit project' : 'Edit project draft'}</h3>
+                        <h3 className="pf-h2">{selected.status === 'declined' ? 'Revise and resubmit project' : 'Edit project draft'}</h3>
                         <p className="mt-[3px] text-[13px] leading-[19px] text-ink-soft">Save your changes, then use the same {selected.status === 'declined' ? 'resubmit' : 'submit'} button above to send the project back to the buyer.</p>
                       </div>
                       <button type="button" onClick={() => beginProjectEdit(selected)} className="pf-btn pf-btn--secondary pf-btn--sm">
@@ -940,10 +940,10 @@ export default function WorkspaceProjectsPage() {
                   </section>
                 ) : null}
 
-                <section className={`rounded-[16px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+                <section className="pf-card p-[20px]">
                   <div className="flex items-center justify-between gap-[12px]">
                     <div>
-                      <h3 className="text-[16px] font-semibold leading-[24px] text-ink">Progress</h3>
+                      <h3 className="pf-h2">Progress</h3>
                     </div>
                     <span className="inline-flex items-center gap-[6px] rounded-full bg-ok-soft px-[10px] py-[4px] text-[12px] font-semibold leading-[18px] text-ok">
                       <span className="size-[6px] rounded-full bg-current" />
@@ -952,10 +952,10 @@ export default function WorkspaceProjectsPage() {
                   </div>
                 </section>
 
-                <section className={`rounded-[16px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+                <section className="pf-card p-[20px]">
                   <div className="flex flex-wrap items-start justify-between gap-[12px]">
                     <div>
-                      <h3 className="text-[16px] font-semibold leading-[24px] text-ink">Milestones</h3>
+                      <h3 className="pf-h2">Milestones</h3>
                     </div>
                     {canCreateMilestone && (
                       <button
@@ -1107,10 +1107,10 @@ export default function WorkspaceProjectsPage() {
                   </div>
                 </section>
 
-                <section className={`rounded-[16px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+                <section className="pf-card p-[20px]">
                   <div className="flex flex-wrap items-start justify-between gap-[12px]">
                     <div>
-                      <h3 className="flex items-center gap-[8px] text-[16px] font-semibold leading-[24px] text-ink"><ListChecks size={18} className="text-cobalt" /> Work board</h3>
+                      <h3 className="pf-h2 flex items-center gap-[8px]"><ListChecks size={18} className="text-cobalt" /> Work board</h3>
                     </div>
                     <div className="flex flex-wrap gap-[8px]">
                       <button
@@ -1240,10 +1240,10 @@ export default function WorkspaceProjectsPage() {
                   </div>
                 </section>
 
-                <section className={`rounded-[16px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+                <section className="pf-card p-[20px]">
                   <div className="flex flex-wrap items-start justify-between gap-[12px]">
                     <div>
-                      <h3 className="flex items-center gap-[8px] text-[16px] font-semibold leading-[24px] text-ink"><Clock3 size={18} className="text-cobalt" /> Time tracking</h3>
+                      <h3 className="pf-h2 flex items-center gap-[8px]"><Clock3 size={18} className="text-cobalt" /> Time tracking</h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-[8px]">
                       <button
@@ -1338,7 +1338,7 @@ export default function WorkspaceProjectsPage() {
               <div className="flex h-full items-center justify-center">
                 <div className="max-w-[360px] text-center">
                   <FolderClosed size={32} className="mx-auto text-line" />
-                  <h2 className="mt-[12px] text-[18px] font-semibold text-ink">No active project selected</h2>
+                  <h2 className="pf-h2 mt-[12px]">No active project selected</h2>
                   <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">
                     Confirmed engagements can create shared projects here.
                   </p>
@@ -1583,7 +1583,7 @@ function WorkspaceFullViewDialog({
       <div className="flex h-[min(94vh,980px)] w-full max-w-[1440px] flex-col overflow-hidden rounded-[16px] bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex flex-wrap items-start justify-between gap-[12px] border-b border-line px-[18px] py-[15px] sm:px-[24px]">
           <div>
-            <h2 className="text-[18px] font-semibold leading-[26px] text-ink">{title}</h2>
+            <h2 className="pf-h2">{title}</h2>
             <p className="mt-[3px] text-[13px] leading-[19px] text-ink-soft">{subtitle}</p>
           </div>
           <button type="button" onClick={onClose} className="pf-btn pf-btn--secondary pf-btn--sm">

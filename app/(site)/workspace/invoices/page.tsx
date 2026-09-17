@@ -10,8 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -266,11 +265,14 @@ export default function WorkspaceInvoicesPage() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
-          <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-            <Receipt size={22} className="text-cobalt" />
-            Invoices
-          </h1>
+        <header className="pf-pagebar">
+          <div className="flex min-w-0 items-center gap-[14px]">
+            <span className="pf-ico pf-ico--lg pf-ico--soft"><Receipt size={20} /></span>
+            <div className="pf-pagebar-text">
+              <span className="pf-eyebrow">Workspace</span>
+              <h1 className="pf-title truncate">Invoices</h1>
+            </div>
+          </div>
           <div className="flex items-center gap-[12px]">
             {loading && <RefreshCw size={18} className="animate-spin text-cobalt" />}
             {isExpertWorkspace && (
@@ -299,9 +301,9 @@ export default function WorkspaceInvoicesPage() {
           <InvoiceKpiCard title="Paid" value={invoiceAggregateMoney(invoices, (invoice) => invoice.status === 'paid')} note="collected to date" isLoading={loading} />
         </div>
 
-        <section className={`mx-[24px] mb-[24px] rounded-[12px] border border-line bg-white ${CARD_SHADOW}`}>
+        <section className="pf-card mx-[24px] mb-[24px]">
           <div className="border-b border-line px-[20px] py-[16px]">
-            <h2 className="text-[18px] font-semibold leading-[28px] text-ink">All invoices</h2>
+            <h2 className="pf-h2">All invoices</h2>
             <p className="mt-[2px] text-[13px] leading-[18px] text-ink-muted">
               {sorted.length === 0 ? 'No invoices yet.' : `${sorted.length} invoice${sorted.length === 1 ? '' : 's'} on file.`}
             </p>
@@ -524,7 +526,7 @@ function InvoiceEditor({
 
 function InvoiceKpiCard({ title, value, note, isLoading }: { title: string; value: string; note: string; isLoading: boolean }) {
   return (
-    <section className={`rounded-[12px] border border-line bg-white p-[20px] ${CARD_SHADOW}`}>
+    <section className="pf-card p-[20px]">
       <p className="text-[14px] font-medium leading-[20px] text-ink-soft">{title}</p>
       {isLoading ? <Skeleton className="mt-[12px] block h-[32px] w-[120px] rounded-[6px]" aria-label="loading" /> : <p className="mt-[10px] text-[28px] font-semibold leading-[36px] text-ink">{value}</p>}
       <p className="mt-[2px] text-[13px] leading-[18px] text-ink-muted">{note}</p>

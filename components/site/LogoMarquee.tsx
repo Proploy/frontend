@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { getProductDetailHref, useProductList } from '@/features/catalog'
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo'
@@ -12,8 +12,47 @@ import { CatalogImage } from '@/components/catalog/CatalogImage'
 // marquee layout never collapses during initial paint.
 const FALLBACK_NAMES = ['Slack', 'Stripe', 'Linear', 'Jira', 'Zoom', 'HubSpot', 'Figma', 'DocuSign']
 
+// Hovering slows the strip to a crawl instead of stopping it dead. Driving that
+// through the animation's playbackRate (rather than swapping the CSS duration)
+// keeps the current position, so the logos ease down in place instead of
+// snapping backwards.
+const HOVER_PLAYBACK_RATE = 0.15
+const RAMP_MS = 450
+
 export function LogoMarquee() {
   const { products, loading } = useProductList({ limit: 100 })
+  const trackRef = useRef<HTMLUListElement>(null)
+  const rampRef = useRef<number | null>(null)
+
+  const rampTo = useCallback((target: number) => {
+    const el = trackRef.current
+    if (!el || typeof el.getAnimations !== 'function') return
+    const animations = el.getAnimations()
+    if (animations.length === 0) return
+
+    if (rampRef.current !== null) cancelAnimationFrame(rampRef.current)
+
+    const from = animations[0].playbackRate ?? 1
+    const startedAt = performance.now()
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startedAt) / RAMP_MS)
+      const eased = 1 - (1 - t) ** 3
+      const rate = from + (target - from) * eased
+      animations.forEach((a) => {
+        a.playbackRate = rate
+      })
+      rampRef.current = t < 1 ? requestAnimationFrame(step) : null
+    }
+
+    rampRef.current = requestAnimationFrame(step)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (rampRef.current !== null) cancelAnimationFrame(rampRef.current)
+    }
+  }, [])
 
   const tiles = useMemo(() => {
     const fromCatalog = (products ?? [])
@@ -65,9 +104,13 @@ export function LogoMarquee() {
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-28 bg-[linear-gradient(270deg,var(--paper),transparent)]" />
       <div className="flex overflow-hidden">
         <ul
+          ref={trackRef}
           className="marquee-track flex shrink-0 items-center gap-22 pr-22"
-          style={{ animationDuration: '48s' }}
           aria-busy={loading}
+          onMouseEnter={() => rampTo(HOVER_PLAYBACK_RATE)}
+          onMouseLeave={() => rampTo(1)}
+          onFocusCapture={() => rampTo(HOVER_PLAYBACK_RATE)}
+          onBlurCapture={() => rampTo(1)}
         >
           {track.map((t, i) => (
             <li key={`${t.alt}-${i}`} className="shrink-0 flex items-center justify-center">

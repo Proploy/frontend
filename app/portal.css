@@ -388,6 +388,27 @@
 /* hairline under the header, the same rule motif the site uses between sections */
 .pf-head-rule { margin-top: var(--sp-5); border: 0; border-top: var(--bw) solid var(--line); }
 
+/* Full-bleed page bar — used by the list/detail routes (contracts, projects,
+   invoices …) that fill the viewport instead of sitting in .pf-main. Sticky so
+   the title and its primary action stay reachable while a long list scrolls. */
+.pf-pagebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: var(--sp-5) var(--sp-6);
+    background: color-mix(in oklab, var(--paper) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: var(--bw) solid var(--line);
+}
+.pf-pagebar-text { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.pf-pagebar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+
 .pf-section { display: flex; flex-direction: column; gap: var(--sp-4); }
 .pf-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 

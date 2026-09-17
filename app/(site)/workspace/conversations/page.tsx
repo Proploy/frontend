@@ -161,7 +161,7 @@ export default function WorkspaceConversationsPage() {
             <span className="flex size-[38px] items-center justify-center rounded-[12px] bg-gradient-to-br from-cobalt-soft to-violet-soft text-cobalt">
               <MessageSquare size={20} />
             </span>
-            <h1 className="text-[23px] font-semibold leading-[30px] text-ink">
+            <h1 className="pf-title">
               Messages
             </h1>
           </div>
@@ -229,7 +229,7 @@ export default function WorkspaceConversationsPage() {
                     <span className="mx-auto flex size-[54px] items-center justify-center rounded-[18px] bg-gradient-to-br from-cobalt-soft to-violet-soft text-cobalt shadow-sm">
                       <MessageSquare size={24} />
                     </span>
-                    <h3 className="mt-[14px] text-[18px] font-semibold text-ink">
+                    <h3 className="pf-h2 mt-[14px]">
                       No messages yet
                     </h3>
                     <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">
@@ -256,7 +256,7 @@ export default function WorkspaceConversationsPage() {
                 <span className="mx-auto flex size-[54px] items-center justify-center rounded-[18px] bg-gradient-to-br from-cobalt-soft to-violet-soft text-cobalt shadow-sm">
                   <MessageSquare size={24} />
                 </span>
-                <h2 className="mt-[14px] text-[18px] font-semibold text-ink">
+                <h2 className="pf-h2 mt-[14px]">
                   No message thread selected
                 </h2>
                 <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">

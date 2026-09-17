@@ -12,8 +12,7 @@ import {
 } from 'lucide-react'
 import { ActionToast } from '@/components/ui/action-toast'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
+
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
@@ -227,12 +226,15 @@ function WorkspaceMeetingsContent() {
   return (
     <WorkspaceShell role={state.role}>
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-[16px] border-b border-line bg-white px-[24px] py-[20px]">
+        <header className="pf-pagebar">
           <div className="flex flex-col gap-[6px]">
-            <h1 className="flex items-center gap-[10px] text-[24px] font-semibold leading-[32px] text-ink">
-              <Calendar size={22} className="text-cobalt" />
-              Meetings
-            </h1>
+            <div className="flex min-w-0 items-center gap-[14px]">
+              <span className="pf-ico pf-ico--lg pf-ico--soft"><Calendar size={20} /></span>
+              <div className="pf-pagebar-text">
+                <span className="pf-eyebrow">Workspace</span>
+                <h1 className="pf-title truncate">Meetings</h1>
+            </div>
+          </div>
             <div ref={dropdownRef} className="relative">
               <button
                 type="button"
@@ -389,11 +391,11 @@ function WorkspaceMeetingsContent() {
           <section className="min-w-0 flex-1 overflow-y-auto bg-white p-[24px]">
             {selected ? (
               <div className="mx-auto flex max-w-[760px] flex-col gap-[16px]">
-                <article className={`rounded-[16px] border border-line bg-white ${CARD_SHADOW}`}>
-                  <div className="flex flex-wrap items-start justify-between gap-[16px] border-b border-line px-[32px] py-[28px]">
+                <article className="pf-card">
+                  <div className="pf-pagebar !static">
                     <div>
                       <MeetingStatusBadge status={selected.status} />
-                      <h2 className="mt-[12px] text-[24px] font-semibold leading-[32px] text-ink">
+                      <h2 className="pf-title mt-[12px]">
                         {selected.title}
                       </h2>
                       <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">
@@ -498,7 +500,7 @@ function WorkspaceMeetingsContent() {
               <div className="flex h-full items-center justify-center">
                 <div className="max-w-[360px] text-center">
                   <Calendar size={32} className="mx-auto text-line" />
-                  <h2 className="mt-[12px] text-[18px] font-semibold text-ink">No meeting selected</h2>
+                  <h2 className="pf-h2 mt-[12px]">No meeting selected</h2>
                   <p className="mt-[4px] text-[14px] leading-[20px] text-ink-soft">
                     Scheduled engagement meetings appear here.
                   </p>
