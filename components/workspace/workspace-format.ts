@@ -88,34 +88,34 @@ export function statusLabelForViewer(
 }
 
 export function intentStatusClass(status: string): string {
-  if (status === 'awaiting_acceptance') return 'bg-[#eff4ff] text-[#155eef]'
-  if (status === 'scheduling_open' || status === 'booked') return 'bg-[#ecfdf3] text-[#067647]'
-  if (status === 'declined' || status === 'expired' || status === 'cancelled') return 'bg-[#fef3f2] text-[#b42318]'
-  return 'bg-[#fafafa] text-[#535862]'
+  if (status === 'awaiting_acceptance') return 'bg-cobalt-soft text-cobalt'
+  if (status === 'scheduling_open' || status === 'booked') return 'bg-ok-soft text-ok'
+  if (status === 'declined' || status === 'expired' || status === 'cancelled') return 'bg-danger-soft text-danger'
+  return 'bg-surface-sunken text-ink-soft'
 }
 
 export function projectStatusClass(status: ProjectStatus): string {
-  if (status === 'accepted') return 'bg-[#ecfdf3] text-[#067647]'
-  if (status === 'proposed') return 'bg-[#eff4ff] text-[#155eef]'
-  if (status === 'draft') return 'bg-[#fafafa] text-[#535862]'
-  if (status === 'declined' || status === 'withdrawn' || status === 'cancelled') return 'bg-[#fef3f2] text-[#b42318]'
-  return 'bg-[#fafafa] text-[#535862]'
+  if (status === 'accepted') return 'bg-ok-soft text-ok'
+  if (status === 'proposed') return 'bg-cobalt-soft text-cobalt'
+  if (status === 'draft') return 'bg-surface-sunken text-ink-soft'
+  if (status === 'declined' || status === 'withdrawn' || status === 'cancelled') return 'bg-danger-soft text-danger'
+  return 'bg-surface-sunken text-ink-soft'
 }
 
 export function proposalStatusClass(status: ProposalStatus): string {
-  if (status === 'sent') return 'bg-[#eff4ff] text-[#155eef]'
-  if (status === 'accepted') return 'bg-[#ecfdf3] text-[#067647]'
-  if (status === 'draft') return 'bg-[#fafafa] text-[#535862]'
+  if (status === 'sent') return 'bg-cobalt-soft text-cobalt'
+  if (status === 'accepted') return 'bg-ok-soft text-ok'
+  if (status === 'draft') return 'bg-surface-sunken text-ink-soft'
   if (status === 'declined' || status === 'withdrawn' || status === 'archived') {
-    return 'bg-[#fef3f2] text-[#b42318]'
+    return 'bg-danger-soft text-danger'
   }
-  return 'bg-[#fffaeb] text-[#b54708]'
+  return 'bg-warn-soft text-warn'
 }
 
 export function contractStatusClass(status: ContractStatus): string {
-  if (status === 'completed') return 'bg-[#ecfdf3] text-[#067647]'
-  if (status === 'buyer_signed' || status === 'expert_signed') return 'bg-[#eff4ff] text-[#155eef]'
-  if (status === 'sent') return 'bg-[#fffaeb] text-[#b54708]'
-  if (status === 'cancelled' || status === 'declined') return 'bg-[#fef3f2] text-[#b42318]'
-  return 'bg-[#fafafa] text-[#535862]'
+  if (status === 'completed') return 'bg-ok-soft text-ok'
+  if (status === 'buyer_signed' || status === 'expert_signed') return 'bg-cobalt-soft text-cobalt'
+  if (status === 'sent') return 'bg-warn-soft text-warn'
+  if (status === 'cancelled' || status === 'declined') return 'bg-danger-soft text-danger'
+  return 'bg-surface-sunken text-ink-soft'
 }

@@ -119,6 +119,56 @@ describe('Expert profile contact details', () => {
     await view.unmount()
   })
 
+  it('groups each product with the projects and certifications behind it', async () => {
+    const view = await renderProfile({
+      ...baseProfile,
+      primaryPlatforms: ['HubSpot'],
+      secondaryPlatforms: ['NetSuite'],
+      links: [
+        { id: 'c1', linkType: 'certification', url: '', fileName: 'hubspot-admin.pdf' },
+      ],
+      projects: [
+        {
+          id: 'pr1',
+          title: 'Contact migration',
+          summary: 'Platform: HubSpot\nIndustry: Logistics\nMoved 40k contacts.',
+          outcomes: 'Cut ops time 30%',
+        },
+      ],
+    })
+
+    const text = view.container.textContent ?? ''
+    expect(text).toContain('Products & platforms')
+    expect(text).toContain('HubSpot')
+    expect(text).toContain('NetSuite')
+    // The project and the certificate are attached to the product, not just listed.
+    expect(text).toContain('Contact migration')
+    expect(text).toContain('hubspot admin')
+    // Certifications get their own section rather than hiding inside "Links".
+    expect(text).toContain('Certifications')
+    await view.unmount()
+  })
+
+  it('renders a project without repeating onboarding\u2019s machine-written prefix lines', async () => {
+    const view = await renderProfile({
+      ...baseProfile,
+      projects: [
+        {
+          id: 'pr1',
+          title: 'Contact migration',
+          summary: 'Platform: HubSpot\nIndustry: Logistics\nMoved 40k contacts.',
+          outcomes: 'Cut ops time 30%',
+        },
+      ],
+    })
+
+    const text = view.container.textContent ?? ''
+    expect(text).toContain('Moved 40k contacts.')
+    expect(text).not.toContain('Platform: HubSpot')
+    expect(text).not.toContain('Industry: Logistics')
+    await view.unmount()
+  })
+
   it('shows a real email when the service provides one', async () => {
     const view = await renderProfile({
       ...baseProfile,

@@ -5,27 +5,30 @@ import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import {
   AlertTriangle,
-  ArrowUpRight,
   Bell,
   Briefcase,
   CalendarClock,
-  CheckCircle,
   Clock,
   FileText,
   Handshake,
   Inbox,
-  Plus,
+  MessageSquare,
   TrendingUp,
   Users,
 } from 'lucide-react'
-import { Skeleton } from '@/components/ui/Skeleton'
 import {
-  BUTTON_SKEUO,
-  CARD_SHADOW,
   WorkspaceLoading,
   WorkspaceShell,
   WorkspaceSignInState,
 } from '@/components/workspace/WorkspaceShell'
+import {
+  EmptyRows,
+  KpiCard,
+  Note,
+  PageHeader,
+  RowSkeleton,
+  SectionCard,
+} from '@/components/portal/ui'
 import {
   initials,
   engagementTitle,
@@ -48,8 +51,6 @@ import type {
 import { nativeSchedulingAccessForRole } from '@/features/native-scheduling/access'
 import { NativeMeetingEntryCard } from '@/features/native-scheduling/components/NativeMeetingEntryCard'
 
-const SERVICE_UNAVAILABLE_LABEL = 'service unavailable'
-
 export default function WorkspaceHomePage() {
   const state = useCurrentUserRole()
   const home = useWorkspaceHome()
@@ -64,49 +65,40 @@ export default function WorkspaceHomePage() {
   if (!state.user) return <WorkspaceSignInState redirect="/workspace" />
 
   const isExpert = state.role === 'expert' || state.role === 'admin'
-  const roleLabel = isExpert
-    ? 'Expert workspace'
-    : statusLabel(state.role ?? 'buyer')
+  const roleLabel = isExpert ? 'Expert workspace' : `${statusLabel(state.role ?? 'buyer')} workspace`
 
   return (
     <WorkspaceShell role={state.role}>
-      <div className="mx-auto w-full max-w-[1200px] px-[20px] py-[24px] md:px-[32px] md:py-[32px]">
-        {/* Hero */}
-        <div className="flex flex-wrap items-start justify-between gap-[16px]">
-          <div className="flex flex-col gap-[6px]">
-            <div className="flex flex-wrap items-center gap-[10px]">
-              <h1 className="font-semibold text-[28px] leading-[36px] tracking-normal text-[#181d27]">
-                Welcome back, {firstName}
-              </h1>
-              <span className="inline-flex items-center gap-[4px] rounded-full border border-[#abefc6] bg-[#ecfdf3] px-[8px] py-[2px] text-[12px] font-semibold leading-[18px] text-[#067647]">
-                <CheckCircle size={14} />
-                {roleLabel}
-              </span>
-              {home.serviceUnavailable && (
-                <span className="inline-flex items-center gap-[4px] rounded-full border border-[#fda29b] bg-[#fef3f2] px-[8px] py-[2px] text-[12px] font-semibold leading-[18px] text-[#b42318]">
-                  <AlertTriangle size={14} />
-                  {SERVICE_UNAVAILABLE_LABEL}
-                </span>
-              )}
-            </div>
-          </div>
-          <QuickActions
-            isExpert={isExpert}
-            unreadNotifications={workspaceExperience.unreadCount}
-            onOpenNotifications={workspaceExperience.openNotifications}
-          />
-        </div>
+      <div className="pf-main">
+        <PageHeader
+          eyebrow={roleLabel}
+          title={`Welcome back, ${firstName}`}
+          lede="Everything waiting on you, in one view."
+          actions={
+            <QuickActions
+              isExpert={isExpert}
+              unreadNotifications={workspaceExperience.unreadCount}
+              onOpenNotifications={workspaceExperience.openNotifications}
+            />
+          }
+        />
 
         {/* Per-endpoint error banner (collapses when empty) */}
         {home.errors.length > 0 && !home.serviceUnavailable && (
-          <div className="mt-[18px] rounded-[12px] border border-[#fedf89] bg-[#fffaeb] px-[16px] py-[12px] text-[13px] leading-[18px] text-[#b54708]">
-            Some workspace sections could not refresh: {home.errors.slice(0, 2).map((err) => `${err.endpoint} (${err.message})`).join('; ')}
+          <div className="mt-[20px]">
+            <Note tone="warn" icon={<AlertTriangle size={15} />}>
+              Some workspace sections could not refresh:{' '}
+              {home.errors.slice(0, 2).map((err) => `${err.endpoint} (${err.message})`).join('; ')}
+            </Note>
           </div>
         )}
 
         {home.serviceUnavailable && (
-          <div className="mt-[18px] rounded-[12px] border border-[#fda29b] bg-[#fef3f2] px-[16px] py-[12px] text-[13px] leading-[18px] text-[#b42318]">
-            The workspace API is currently unreachable. Counts and activity below are stale or empty until it recovers.
+          <div className="mt-[20px]">
+            <Note tone="danger" icon={<AlertTriangle size={15} />}>
+              The workspace API is currently unreachable. Counts and activity below are stale or empty
+              until it recovers.
+            </Note>
           </div>
         )}
 
@@ -126,33 +118,37 @@ export default function WorkspaceHomePage() {
         {/* KPI row — loading skeletons per card */}
         <div className="mt-[24px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard
-            icon={<Users size={18} />}
+            icon={Users}
             label="Open engagements"
             value={home.kpis.openEngagements}
+            foot="live count"
             isLoading={home.isLoading}
             error={findEndpointError(home, '/me/engagements')}
             href="/workspace/engagements"
           />
           <KpiCard
-            icon={<Briefcase size={18} />}
+            icon={Briefcase}
             label="Active projects"
             value={home.kpis.activeProjects}
+            foot="live count"
             isLoading={home.isLoading}
             error={findEndpointError(home, '/me/projects')}
             href="/workspace/projects"
           />
           <KpiCard
-            icon={<Inbox size={18} />}
+            icon={Inbox}
             label="Unread messages"
             value={home.kpis.unreadMessages}
+            foot="live count"
             isLoading={home.isLoading}
             error={findEndpointError(home, '/me/conversations')}
             href="/workspace/messages"
           />
           <KpiCard
-            icon={<Clock size={18} />}
+            icon={Clock}
             label="Pending decisions"
             value={home.kpis.pendingDecisions}
+            foot="proposals, contracts & invoices"
             isLoading={home.isLoading}
             error={
               findEndpointError(home, '/me/proposals') ||
@@ -195,147 +191,33 @@ function QuickActions({
   onOpenNotifications: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-[10px]">
-      <Link
-        href="/workspace/messages"
-        className={`flex items-center gap-[6px] rounded-[8px] border border-[#d5d7da] bg-white px-[14px] py-[10px] text-[14px] font-semibold leading-[20px] text-[#414651] ${BUTTON_SKEUO}`}
-      >
-        <Plus size={16} />
-        Open messages
+    <>
+      <Link href="/workspace/messages" className="pf-btn pf-btn--secondary">
+        <MessageSquare size={15} />
+        Messages
       </Link>
       {isExpert && (
-        <Link
-          href="/workspace/proposals"
-          className={`flex items-center gap-[6px] rounded-[8px] border border-[#d5d7da] bg-white px-[14px] py-[10px] text-[14px] font-semibold leading-[20px] text-[#414651] ${BUTTON_SKEUO}`}
-        >
-          <FileText size={16} />
-          Create proposal
+        <Link href="/workspace/proposals" className="pf-btn pf-btn--secondary">
+          <FileText size={15} />
+          New proposal
         </Link>
       )}
       {isExpert && (
-        <Link
-          href="/workspace/sales"
-          className={`flex items-center gap-[6px] rounded-[8px] border border-[#d5d7da] bg-white px-[14px] py-[10px] text-[14px] font-semibold leading-[20px] text-[#414651] ${BUTTON_SKEUO}`}
-        >
-          <TrendingUp size={16} />
-          View sales
+        <Link href="/workspace/sales" className="pf-btn pf-btn--secondary">
+          <TrendingUp size={15} />
+          Sales
         </Link>
       )}
-      <button
-        type="button"
-        onClick={onOpenNotifications}
-        className={`relative flex items-center gap-[6px] rounded-[8px] bg-[#155eef] px-[14px] py-[10px] text-[14px] font-semibold leading-[20px] text-white ${BUTTON_SKEUO}`}
-      >
-        <Bell size={16} />
+      <button type="button" onClick={onOpenNotifications} className="pf-btn pf-btn--primary">
+        <Bell size={15} />
         Notifications
         {unreadNotifications > 0 && (
-          <span className="ml-[4px] inline-flex min-w-[18px] items-center justify-center rounded-full bg-white px-[6px] text-[11px] font-semibold text-[#155eef]">
+          <span className="ml-[2px] inline-flex min-w-[18px] items-center justify-center rounded-full bg-white/20 px-[5px] font-[family-name:var(--font-ibm-plex-mono)] text-[11px] leading-[16px]">
             {unreadNotifications}
           </span>
         )}
       </button>
-    </div>
-  )
-}
-
-// ─── KPI card with per-card loading + error ────────────────────────────────
-
-function KpiCard({
-  icon,
-  label,
-  value,
-  isLoading,
-  error,
-  href,
-}: {
-  icon: ReactNode
-  label: string
-  value: number
-  isLoading: boolean
-  error: { message: string } | null
-  href: string
-}) {
-  return (
-    <Link
-      href={href}
-      className={`group relative flex h-full flex-col gap-[12px] rounded-[12px] border border-[#e9eaeb] bg-white p-[20px] transition-colors hover:border-[#d5d7da] ${CARD_SHADOW}`}
-    >
-      <div className="flex items-center justify-between">
-        <span className="flex size-[36px] items-center justify-center rounded-[8px] bg-[#eff4ff] text-[#155eef]">
-          {icon}
-        </span>
-        {error ? (
-          <span title={error.message} className="text-[#b42318]" aria-label="error">
-            <AlertTriangle size={16} />
-          </span>
-        ) : (
-          <ArrowUpRight size={16} className="text-[#a4a7ae] transition-colors group-hover:text-[#155eef]" />
-        )}
-      </div>
-      <div className="flex flex-col gap-[2px]">
-        <p className="text-[14px] font-medium leading-[20px] text-[#535862]">{label}</p>
-        {isLoading ? (
-          <KpiSkeleton />
-        ) : (
-          <p className="font-semibold text-[28px] leading-[36px] tracking-normal text-[#181d27]">
-            {value}
-          </p>
-        )}
-        <p className="text-[12px] leading-[18px] text-[#717680]">
-          {error ? 'unable to refresh' : 'live count'}
-        </p>
-      </div>
-    </Link>
-  )
-}
-
-function KpiSkeleton() {
-  return (
-    <Skeleton
-      className="h-[36px] w-[60px] rounded-[6px]"
-      role="status"
-      aria-label="loading"
-    />
-  )
-}
-
-// ─── Section card shell ────────────────────────────────────────────────────
-
-function SectionCard({
-  title,
-  action,
-  children,
-}: {
-  title: string
-  action?: { label: string; href?: string; onClick?: () => void }
-  children: ReactNode
-}) {
-  return (
-    <section className={`rounded-[12px] border border-[#e9eaeb] bg-white ${CARD_SHADOW}`}>
-      <div className="flex items-center justify-between gap-[12px] border-b border-[#f0f0f1] px-[20px] py-[16px]">
-        <h2 className="font-semibold text-[16px] leading-[24px] text-[#181d27]">{title}</h2>
-        {action?.href && (
-          <Link
-            href={action.href}
-            className="inline-flex items-center gap-[4px] text-[13px] font-semibold leading-[18px] text-[#004eeb] hover:text-[#155eef]"
-          >
-            {action.label}
-            <ArrowUpRight size={14} />
-          </Link>
-        )}
-        {action?.onClick && (
-          <button
-            type="button"
-            onClick={action.onClick}
-            className="inline-flex items-center gap-[4px] text-[13px] font-semibold leading-[18px] text-[#004eeb] hover:text-[#155eef]"
-          >
-            {action.label}
-            <ArrowUpRight size={14} />
-          </button>
-        )}
-      </div>
-      {children}
-    </section>
+    </>
   )
 }
 
@@ -360,23 +242,23 @@ export function RecentActivity({
       }
     >
       {isLoading ? (
-        <ActivitySkeleton />
+        <RowSkeleton />
       ) : items.length === 0 ? (
         <EmptyRows message="No recent activity yet." />
       ) : (
-        <ul className="divide-y divide-[#f0f0f1]">
+        <ul className="divide-y divide-line-soft">
           {items.map((item) => {
             const content = (
               <>
-                <span className="mt-[2px] flex size-[30px] shrink-0 items-center justify-center rounded-[8px] bg-[#f5f8ff] text-[#155eef]">
+                <span className="mt-[2px] flex size-[30px] shrink-0 items-center justify-center rounded-[8px] bg-cobalt-soft text-cobalt">
                   {activityIcon(item.kind)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-[8px]">
-                    <p className="truncate font-semibold text-[14px] leading-[20px] text-[#181d27]">{item.title}</p>
-                    <span className="shrink-0 text-[12px] leading-[18px] text-[#717680]">{relativeDate(item.createdAt)}</span>
+                    <p className="truncate font-semibold text-[14px] leading-[20px] text-ink">{item.title}</p>
+                    <span className="shrink-0 text-[12px] leading-[18px] text-ink-muted">{relativeDate(item.createdAt)}</span>
                   </div>
-                  {item.detail && <p className="mt-[2px] truncate text-[13px] leading-[18px] text-[#717680]">{item.detail}</p>}
+                  {item.detail && <p className="mt-[2px] truncate text-[13px] leading-[18px] text-ink-muted">{item.detail}</p>}
                 </div>
               </>
             )
@@ -385,7 +267,7 @@ export function RecentActivity({
                 {item.href ? (
                   <Link
                     href={item.href}
-                    className="flex items-start gap-[12px] px-[20px] py-[14px] hover:bg-[#fafafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#155eef]"
+                    className="flex items-start gap-[12px] px-[20px] py-[14px] hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cobalt"
                   >
                     {content}
                   </Link>
@@ -398,19 +280,6 @@ export function RecentActivity({
         </ul>
       )}
     </SectionCard>
-  )
-}
-
-function ActivitySkeleton() {
-  return (
-    <ul className="divide-y divide-[#f0f0f1]" aria-label="loading">
-      {Array.from({ length: 4 }).map((_, idx) => (
-        <li key={idx} className="flex items-center gap-[12px] px-[20px] py-[14px]">
-          <Skeleton className="size-[30px] rounded-[8px]" />
-          <Skeleton className="h-[14px] flex-1 rounded-[4px]" />
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -446,15 +315,15 @@ function ActiveProjects({
       {projects.length === 0 ? (
         <EmptyRows message="No active projects yet." />
       ) : (
-        <ul className="divide-y divide-[#f0f0f1]">
+        <ul className="divide-y divide-line-soft">
           {projects.slice(0, 5).map((project) => {
             const engagement = engagementMap.get(project.engagementId)
             return (
               <li key={project.id} className="flex flex-col gap-[12px] px-[20px] py-[16px]">
                 <div className="flex flex-wrap items-start justify-between gap-[8px]">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-[15px] leading-[22px] text-[#181d27]">{project.title}</p>
-                    <p className="text-[13px] leading-[18px] text-[#717680]">
+                    <p className="truncate font-semibold text-[15px] leading-[22px] text-ink">{project.title}</p>
+                    <p className="text-[13px] leading-[18px] text-ink-muted">
                       {engagement ? engagementTitle(engagement, viewerRole) : 'Workspace engagement'}
                     </p>
                   </div>
@@ -463,7 +332,7 @@ function ActiveProjects({
                     {statusLabel(project.status)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-[12px] text-[12px] leading-[18px] text-[#717680]">
+                <div className="flex items-center justify-between gap-[12px] text-[12px] leading-[18px] text-ink-muted">
                   <span className="truncate">{project.summary || project.scope}</span>
                   <span className="shrink-0">{longDate(project.createdAt)}</span>
                 </div>
@@ -493,26 +362,26 @@ function MessagesCard({
       {conversations.length === 0 ? (
         <EmptyRows message="No messages yet." />
       ) : (
-        <ul className="divide-y divide-[#f0f0f1]">
+        <ul className="divide-y divide-line-soft">
           {conversations.slice(0, 5).map((conversation) => {
             const engagement = engagementMap.get(conversation.engagementId)
             const engagementLabel = engagement ? engagementTitle(engagement, viewerRole) : 'Engagement'
             const title = conversation.subject ?? engagementLabel
             return (
             <li key={conversation.id} className="flex items-start gap-[12px] px-[20px] py-[14px]">
-              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#155eef] text-[13px] font-semibold text-white">
+              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-cobalt text-[13px] font-semibold text-white">
                 {initials(title)}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-[8px]">
-                  <p className="truncate font-semibold text-[14px] leading-[20px] text-[#181d27]">
+                  <p className="truncate font-semibold text-[14px] leading-[20px] text-ink">
                     {title}
                   </p>
-                  <span className="shrink-0 text-[12px] leading-[18px] text-[#717680]">
+                  <span className="shrink-0 text-[12px] leading-[18px] text-ink-muted">
                     {relativeDate(conversation.lastMessageAt ?? conversation.createdAt)}
                   </span>
                 </div>
-                <p className="truncate text-[13px] leading-[18px] text-[#717680]">
+                <p className="truncate text-[13px] leading-[18px] text-ink-muted">
                   {engagementLabel}
                 </p>
               </div>
@@ -552,15 +421,15 @@ function UpcomingMeetingsCard({ meetings }: { meetings: UpcomingItem[] }) {
       {meetings.length === 0 ? (
         <EmptyRows message="No upcoming meetings." />
       ) : (
-        <ul className="divide-y divide-[#f0f0f1]">
+        <ul className="divide-y divide-line-soft">
           {meetings.map((item) => (
             <li key={item.id} className="flex items-start gap-[12px] px-[20px] py-[14px]">
-              <span className="mt-[2px] flex size-[30px] shrink-0 items-center justify-center rounded-[8px] bg-[#f5f8ff] text-[#155eef]">
+              <span className="mt-[2px] flex size-[30px] shrink-0 items-center justify-center rounded-[8px] bg-cobalt-soft text-cobalt">
                 <CalendarClock size={15} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-[14px] leading-[20px] text-[#181d27]">{item.title}</p>
-                <p className="text-[13px] leading-[18px] text-[#717680]">{item.subtitle}</p>
+                <p className="truncate font-semibold text-[14px] leading-[20px] text-ink">{item.title}</p>
+                <p className="text-[13px] leading-[18px] text-ink-muted">{item.subtitle}</p>
               </div>
             </li>
           ))}
@@ -571,10 +440,6 @@ function UpcomingMeetingsCard({ meetings }: { meetings: UpcomingItem[] }) {
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
-
-function EmptyRows({ message }: { message: string }) {
-  return <p className="px-[20px] py-[24px] text-center text-[14px] leading-[20px] text-[#717680]">{message}</p>
-}
 
 function findEndpointError(
   home: WorkspaceHomeSnapshot,
