@@ -14,6 +14,14 @@ const QUERIES = [
   "Revenue ops stack for a Series B SaaS",
 ];
 
+/** Quick intents — always on screen, so the console explains itself at a glance. */
+const INTENTS = [
+  { label: "Procurement", query: "Procurement suite for a 400-person manufacturer" },
+  { label: "HR & payroll", query: "HRIS that integrates with NetSuite" },
+  { label: "Field service", query: "Field service platform with offline mode" },
+  { label: "Revenue ops", query: "Revenue ops stack for a Series B SaaS" },
+];
+
 const MATCHES = [
   { name: "Vantiq Procure", fit: 96, tag: "Procurement", note: "Pre-negotiated · −22% list" },
   { name: "Northlake ERP", fit: 91, tag: "Finance", note: "3 vetted implementers" },
@@ -26,11 +34,43 @@ const DEBOUNCE_MS = 220;
 const LIVE_RESULT_COUNT = 3;
 
 /**
- * Every swappable body state reserves the demo reel's footprint — three 8rem
- * rows, two 0.5rem gaps and the 1rem padding either side — so activating the
- * console never resizes the card under the pointer.
+ * The demo reel types in chunks rather than one character per tick. A per-character
+ * interval re-rendered the whole console ~44 times per query, which on a busy main
+ * thread stretched a 1.5s reel to well over ten seconds and left the card sitting
+ * empty — the "awkward, unfinished" read from the design review.
  */
-const BODY_MIN_H = "min-h-[27rem]";
+const TYPE_STEP_MS = 45;
+const TYPE_CHUNK = 3;
+
+/**
+ * Rows animate on a CSS clock, not a JS one, so they land on time even when the
+ * typing reel is being starved. Kept just behind the end of a typical query.
+ */
+const ROW_DELAY_MS = 900;
+const ROW_STAGGER_MS = 140;
+
+/**
+ * Typography: the console sits inside the landing-page grid, so it speaks the page's
+ * own voice (DM Sans display + Inter body). The monospace treatment this card used to
+ * carry read as a different product bolted onto the page.
+ */
+const MICRO =
+  "font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-soft";
+
+/** Every row is exactly one 8rem slot, so skeletons and real results are interchangeable. */
+const ROW_H = "h-32";
+
+/**
+ * Every swappable body state reserves the demo reel's footprint, so activating
+ * the console never resizes the card under the pointer. The console is now a
+ * full-width panel under the hero search: from `sm` the three rows sit side by
+ * side, so the reserved footprint is one 8rem row plus the 1rem padding either
+ * side rather than three stacked rows.
+ */
+const BODY_MIN_H = "min-h-[27rem] sm:min-h-[10rem]";
+
+/** Results run across the card, matching the horizontal "Discover / Decide / Deploy / Done" beat. */
+const BODY_GRID = "grid gap-2 p-4 sm:grid-cols-3";
 
 /** Ratings are 0–5; the match bar reads one as a share of the track. */
 export function ratingToBarWidth(rating: number | null): number {
@@ -81,8 +121,9 @@ export function MatchConsole() {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [qIndex, setQIndex] = useState(0);
-  const [typed, setTyped] = useState("");
-  const [revealed, setRevealed] = useState(0);
+  /** Reel text is stored with the query it belongs to, so switching queries
+   *  clears the line by derivation rather than by a setState in the effect. */
+  const [reel, setReel] = useState({ index: 0, text: "" });
 
   const cardRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -90,26 +131,27 @@ export function MatchConsole() {
 
   const trimmed = query.trim();
   const hasQuery = trimmed.length >= MIN_QUERY_LENGTH;
+  const typed = reel.index === qIndex ? reel.text : "";
 
   // ── Demo reel — runs only while idle ───────────────────────────────────────
   useEffect(() => {
     if (live) return;
     const full = QUERIES[qIndex];
     let i = 0;
-    setTyped("");
-    setRevealed(0);
     const type = setInterval(() => {
-      i += 1;
-      setTyped(full.slice(0, i));
-      if (i >= full.length) {
-        clearInterval(type);
-        [0, 1, 2].forEach((n) =>
-          setTimeout(() => setRevealed(n + 1), 420 + n * 380),
-        );
-        setTimeout(() => setQIndex((v) => (v + 1) % QUERIES.length), 5200);
-      }
-    }, 34);
-    return () => clearInterval(type);
+      i = Math.min(i + TYPE_CHUNK, full.length);
+      setReel({ index: qIndex, text: full.slice(0, i) });
+      if (i >= full.length) clearInterval(type);
+    }, TYPE_STEP_MS);
+
+    // The rows have finished their staggered entrance by ~1.4s; hold the result
+    // on screen long enough to read it before the next query starts.
+    const advance = setTimeout(() => setQIndex((v) => (v + 1) % QUERIES.length), 5600);
+
+    return () => {
+      clearInterval(type);
+      clearTimeout(advance);
+    };
   }, [qIndex, live]);
 
   // ── Debounce keystrokes before they reach the catalog ──────────────────────
@@ -135,6 +177,13 @@ export function MatchConsole() {
 
   const handlePointerLeave = useCallback(() => {
     hoveredRef.current = false;
+  }, []);
+
+  /** A quick intent both activates the console and runs the search. */
+  const pickIntent = useCallback((next: string) => {
+    setLive(true);
+    setQuery(next);
+    inputRef.current?.focus();
   }, []);
 
   /**
@@ -210,16 +259,29 @@ export function MatchConsole() {
         />
       )}
 
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <span className={`h-1.5 w-1.5 rounded-full bg-cobalt ${live ? "" : "pulse-dot"}`} />
-        <span className="label">Proploy match engine</span>
-        <span className="label ml-auto">{live ? "search live" : "live"}</span>
+      {/* ── Title bar ─────────────────────────────────────────────────────── */}
+      <div className="flex h-12 items-center gap-2.5 border-b border-border px-4">
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt ${live ? "" : "pulse-dot"}`} />
+        <span className="font-display text-[0.9375rem] font-semibold tracking-[-0.01em] text-ink">
+          Match Engine
+        </span>
+        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-white/70 px-2.5 py-1">
+          <span className="h-1 w-1 rounded-full bg-success-500" />
+          <span className={MICRO}>{live ? "Searching" : "Live"}</span>
+        </span>
       </div>
 
-      <div className="px-4 pt-4">
+      {/*
+        ── Search + quick intents ──────────────────────────────────────────
+        The console is a full-width panel now, so on a wide screen the intents
+        sit beside the field instead of taking a second near-empty row. Both
+        keep their 3rem slot, so the card's height is the same in either
+        arrangement.
+      */}
+      <div className="flex flex-col px-4 pt-4 lg:flex-row lg:items-center lg:gap-3">
         <div
           onClick={() => inputRef.current?.focus()}
-          className="flex cursor-text items-center gap-3 rounded-xl border border-border bg-white px-3.5 py-3 transition-colors duration-300 focus-within:border-[color-mix(in_oklab,var(--cobalt)_45%,var(--line))]"
+          className="flex h-12 flex-1 cursor-text items-center gap-3 rounded-xl border border-border bg-white px-3.5 transition-colors duration-300 focus-within:border-[color-mix(in_oklab,var(--cobalt)_45%,var(--line))]"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-cobalt" fill="none" aria-hidden>
             <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
@@ -235,12 +297,12 @@ export function MatchConsole() {
               onKeyDown={handleInputKeyDown}
               placeholder="Search real software — try “CRM” or “payroll”"
               aria-label="Search software products"
-              className="w-full min-w-0 bg-transparent font-mono text-[0.78rem] text-ink outline-none placeholder:text-ink-soft/60"
+              className="w-full min-w-0 bg-transparent text-[0.875rem] text-ink outline-none placeholder:text-ink-soft/60"
             />
           ) : (
-            <p className="truncate font-mono text-[0.78rem] text-ink">
+            <p className="truncate text-[0.875rem] text-ink">
               {typed}
-              <span className="ml-0.5 inline-block h-3.5 w-px translate-y-0.5 bg-cobalt align-middle" />
+              <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 bg-cobalt align-middle" />
             </p>
           )}
 
@@ -260,6 +322,20 @@ export function MatchConsole() {
             </button>
           )}
         </div>
+
+        {/* Quick intents — constant height in every state. */}
+        <div className="flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {INTENTS.map((intent) => (
+            <button
+              key={intent.label}
+              type="button"
+              onClick={() => pickIntent(intent.query)}
+              className="shrink-0 rounded-full border border-border bg-white/70 px-3 py-1.5 text-[0.75rem] font-medium text-ink-soft transition-colors duration-300 hover:border-[color-mix(in_oklab,var(--cobalt)_45%,var(--line))] hover:bg-cobalt-soft/60 hover:text-cobalt-deep"
+            >
+              {intent.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {live ? (
@@ -276,60 +352,74 @@ export function MatchConsole() {
           />
         )
       ) : (
-        <ul className={`space-y-2 p-4 ${BODY_MIN_H}`}>
+        <ul key={qIndex} className={`${BODY_GRID} ${BODY_MIN_H}`}>
           {MATCHES.map((m, i) => (
             <li
               key={`${m.name}-${i}`}
-              className="rounded-xl border border-border bg-white/70 p-3.5 transition-all duration-700"
+              className={`${ROW_H} flex flex-col justify-center rounded-xl border border-border bg-white/70 px-3.5`}
               style={{
-                opacity: revealed > i ? 1 : 0,
-                transform: revealed > i ? "none" : "translateY(10px)",
+                animation: "fade-in 0.55s cubic-bezier(0.22,1,0.36,1) both",
+                animationDelay: `${ROW_DELAY_MS + i * ROW_STAGGER_MS}ms`,
               }}
             >
               <div className="flex items-center gap-3">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-cobalt-soft font-display text-[0.8rem] font-semibold text-cobalt-deep">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cobalt-soft font-display text-[0.85rem] font-semibold text-cobalt-deep">
                   {m.name[0]}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-[0.85rem] font-medium text-ink">{m.name}</p>
-                  <p className="label mt-0.5 !tracking-[0.1em]">{m.tag}</p>
+                  <p className="truncate text-[0.875rem] font-semibold text-ink">{m.name}</p>
+                  <p className="mt-0.5 truncate text-[0.75rem] text-ink-soft">{m.tag}</p>
                 </div>
-                <div className="ml-auto text-right">
-                  <p className="font-mono text-[0.8rem] font-semibold text-cobalt-deep">{m.fit}%</p>
-                  <p className="label !text-[0.6rem]">fit</p>
+                <div className="ml-auto shrink-0 text-right">
+                  <p className="font-display text-[1.125rem] font-semibold tabular-nums leading-none text-cobalt-deep">
+                    {m.fit}
+                    <span className="text-[0.75rem] font-medium">%</span>
+                  </p>
+                  <p className={`${MICRO} mt-1 !text-[0.625rem]`}>fit</p>
                 </div>
               </div>
-              <div className="mt-3 h-1 overflow-hidden rounded-full bg-paper-deep">
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper-deep">
                 <div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,var(--cobalt-deep),var(--cobalt))] transition-[width] duration-1000 ease-out"
-                  style={{ width: revealed > i ? `${m.fit}%` : "0%" }}
+                  className="h-full origin-left rounded-full bg-[linear-gradient(90deg,var(--cobalt-deep),var(--cobalt))]"
+                  style={{
+                    width: `${m.fit}%`,
+                    animation: "bar-fill 0.9s cubic-bezier(0.22,1,0.36,1) both",
+                    animationDelay: `${ROW_DELAY_MS + i * ROW_STAGGER_MS + 120}ms`,
+                  }}
                 />
               </div>
-              <p className="mt-2 text-[0.75rem] text-ink-soft">{m.note}</p>
+              <p className="mt-2 truncate text-[0.75rem] text-ink-soft">{m.note}</p>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="flex items-center justify-between border-t border-border px-4 py-3">
+      {/* ── Footer ────────────────────────────────────────────────────────── */}
+      <div className="flex h-14 items-center justify-between gap-3 border-t border-border px-4">
         {showLiveFooter ? (
           <>
-            <span className="label">Top rated matches</span>
+            <span className={MICRO}>Top rated matches</span>
             <Link
               href={`/products?search=${encodeURIComponent(trimmed)}`}
-              className="label !tracking-[0.12em] text-cobalt-deep transition-opacity hover:opacity-70"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cobalt px-3 py-2 text-[0.8125rem] font-semibold text-white transition-colors duration-300 hover:bg-cobalt-deep"
             >
-              View all →
+              View all
+              <span aria-hidden>→</span>
             </Link>
           </>
         ) : (
           <>
-            <span className="label">Vetted experts attached</span>
-            <div className="flex -space-x-2">
+            <div className="min-w-0">
+              <p className="truncate text-[0.8125rem] font-medium text-ink">
+                Vetted experts attached
+              </p>
+              <p className={`${MICRO} mt-0.5`}>Matched to every result</p>
+            </div>
+            <div className="flex shrink-0 -space-x-2">
               {["A", "M", "R", "K"].map((c) => (
                 <span
                   key={c}
-                  className="grid h-6 w-6 place-items-center rounded-full border border-white bg-ink text-[0.6rem] font-medium text-paper"
+                  className="grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-ink font-display text-[0.65rem] font-semibold text-paper"
                 >
                   {c}
                 </span>
@@ -346,17 +436,22 @@ export function MatchConsole() {
 
 function Suggestions({ onPick }: { onPick: (suggestion: string) => void }) {
   return (
-    <div className={`flex flex-col justify-center p-4 ${BODY_MIN_H}`}>
-      <p className="label mb-2.5">Start typing — or try one</p>
-      <div className="flex flex-wrap gap-1.5">
+    <div className={`flex flex-col justify-center gap-2.5 p-4 ${BODY_MIN_H}`}>
+      <p className={MICRO}>Start typing — or try one</p>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {QUERIES.map((suggestion) => (
           <button
             key={suggestion}
             type="button"
             onClick={() => onPick(suggestion)}
-            className="rounded-lg border border-border bg-white/70 px-2.5 py-1.5 text-left text-[0.72rem] text-ink-soft transition-colors hover:border-[color-mix(in_oklab,var(--cobalt)_40%,var(--line))] hover:text-ink"
+            className="flex items-center gap-3 rounded-xl border border-border bg-white/70 px-3.5 py-3 text-left text-[0.8125rem] text-ink-soft transition-colors duration-300 hover:border-[color-mix(in_oklab,var(--cobalt)_40%,var(--line))] hover:bg-white hover:text-ink"
           >
-            {suggestion}
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-cobalt" fill="none" aria-hidden>
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+              <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span className="min-w-0 flex-1 truncate">{suggestion}</span>
+            <span aria-hidden className="shrink-0 text-ink-soft/50">→</span>
           </button>
         ))}
       </div>
@@ -379,7 +474,7 @@ function LiveResults({ query }: { query: string }) {
 
   if (loading && products.length === 0) {
     return (
-      <ul className={`space-y-2 p-4 ${BODY_MIN_H}`}>
+      <ul className={`${BODY_GRID} ${BODY_MIN_H}`}>
         {[0, 1, 2].map((i) => (
           <li
             key={i}
@@ -394,7 +489,7 @@ function LiveResults({ query }: { query: string }) {
   if (error) {
     return (
       <div className={`flex flex-col justify-center p-4 ${BODY_MIN_H}`}>
-        <p className="rounded-xl border border-border bg-white/70 p-3.5 text-[0.78rem] text-ink-soft">
+        <p className="rounded-xl border border-border bg-white/70 p-3.5 text-[0.8125rem] text-ink-soft">
           Search is unavailable right now. Try again in a moment.
         </p>
       </div>
@@ -404,7 +499,7 @@ function LiveResults({ query }: { query: string }) {
   if (products.length === 0) {
     return (
       <div className={`flex flex-col justify-center p-4 ${BODY_MIN_H}`}>
-        <p className="rounded-xl border border-border bg-white/70 p-3.5 text-[0.78rem] text-ink-soft">
+        <p className="rounded-xl border border-border bg-white/70 p-3.5 text-[0.8125rem] text-ink-soft">
           No products match “{query}”. Try a broader term — or{" "}
           <Link href="/experts" className="text-cobalt-deep underline underline-offset-2">
             ask a vetted expert
@@ -418,21 +513,21 @@ function LiveResults({ query }: { query: string }) {
   return (
     <ul
       key={query}
-      className={`space-y-2 p-4 ${BODY_MIN_H}`}
+      className={`${BODY_GRID} ${BODY_MIN_H}`}
       style={{ opacity: loading ? 0.55 : 1, transition: "opacity .2s" }}
     >
       {products.slice(0, LIVE_RESULT_COUNT).map((product, i) => (
         <li key={product.product_id}>
           <Link
             href={getProductDetailHref(product.product_id)}
-            className="block rounded-xl border border-border bg-white/70 p-3.5 transition-colors duration-300 hover:border-[color-mix(in_oklab,var(--cobalt)_45%,var(--line))] hover:bg-white"
+            className={`${ROW_H} flex flex-col justify-center rounded-xl border border-border bg-white/70 px-3.5 transition-colors duration-300 hover:border-[color-mix(in_oklab,var(--cobalt)_45%,var(--line))] hover:bg-white`}
             style={{
               animation: "fade-in 0.5s cubic-bezier(0.22,1,0.36,1) both",
               animationDelay: `${i * 70}ms`,
             }}
           >
             <div className="flex items-center gap-3">
-              <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-cobalt-soft font-display text-[0.8rem] font-semibold text-cobalt-deep">
+              <div className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-cobalt-soft font-display text-[0.85rem] font-semibold text-cobalt-deep">
                 {product.product_logo ? (
                   <CatalogImage
                     src={product.product_logo}
@@ -445,21 +540,23 @@ function LiveResults({ query }: { query: string }) {
                 )}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-[0.85rem] font-medium text-ink">
+                <p className="truncate text-[0.875rem] font-semibold text-ink">
                   {product.product_name}
                 </p>
-                <p className="label mt-0.5 truncate !tracking-[0.1em]">
+                <p className="mt-0.5 truncate text-[0.75rem] text-ink-soft">
                   {product.primary_category ?? "Software"}
                 </p>
               </div>
               <div className="ml-auto shrink-0 text-right">
-                <p className="font-mono text-[0.8rem] font-semibold text-cobalt-deep">
+                <p className="font-display text-[1.125rem] font-semibold tabular-nums leading-none text-cobalt-deep">
                   {product.rating !== null ? product.rating.toFixed(1) : "—"}
                 </p>
-                <p className="label !text-[0.6rem]">{product.rating !== null ? "rating" : "new"}</p>
+                <p className={`${MICRO} mt-1 !text-[0.625rem]`}>
+                  {product.rating !== null ? "rating" : "new"}
+                </p>
               </div>
             </div>
-            <div className="mt-3 h-1 overflow-hidden rounded-full bg-paper-deep">
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper-deep">
               <div
                 className="h-full origin-left rounded-full bg-[linear-gradient(90deg,var(--cobalt-deep),var(--cobalt))]"
                 style={{
