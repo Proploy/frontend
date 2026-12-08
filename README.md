@@ -1,3 +1,9 @@
+<!-- ez-banner:start -->
+<p align="center">
+  <a href="https://proploy.io"><img src=".github/assets/banner.png" alt="Frontend, by Proploy" width="100%"></a>
+</p>
+<!-- ez-banner:end -->
+
 # Proploy frontend
 
 The public-facing Proploy web app. Next.js App Router, organized by feature
@@ -215,3 +221,20 @@ gcloud run services update-traffic proploy-frontend \
 `CLAUDE.md` is the authoritative description of this repo. Skills in
 `.claude/skills/` point at it rather than restating it. When a fact here and a
 fact in a skill disagree, `CLAUDE.md` wins and the skill is what needs fixing.
+
+<!-- ez-footer:start -->
+---
+
+<p align="center">
+  <a href="https://proploy.io"><img src=".github/assets/footer.png" alt="Proploy" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://proploy.io">Website</a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/Proploy">GitHub</a>
+</p>
+
+<p align="center">
+  <sub>Built by <a href="https://proploy.io">Proploy</a>.</sub>
+</p>
+<!-- ez-footer:end -->
