@@ -46,4 +46,3 @@ See `docs/agent-harness/repo-commands.md` or `frontend/CLAUDE.md`.
    Figma-export slash-separated CSS variable names.
 3. Do not use `font-black` — DM Sans is loaded with weights 400/500/600/700.
 4. No inline styles. Tailwind only.
-5. Ask before installing new dependencies.
